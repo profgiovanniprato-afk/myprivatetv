@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrivateTV Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A0A0A'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='22' font-weight='900' fill='%23D4AF37' text-anchor='middle'%3EADM%3C/text%3E%3C/svg%3E">
+<style>
+:root { --bg:#0A0A0A; --surface:#141414; --gold:#D4AF37; --gold-l:#F3E5AB; --txt:#FFFFFF; --muted:#A3A3A3; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; padding: 20px; }
+.container { max-width: 900px; margin: 0 auto; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(212,175,55,.2); }
+.logo { font-weight: 700; font-size: 20px; }
+.logo b { color: var(--gold); }
+.login-box, .admin-panel { background: var(--surface); border: 1px solid rgba(212,175,55,.25); border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+h2 { font-size: 14px; letter-spacing: 2px; color: var(--gold); margin-bottom: 16px; text-transform: uppercase; }
+input, select, textarea { width: 100%; background: #0e0e0e; border: 1px solid rgba(212,175,55,.3); color: #fff; padding: 11px 14px; border-radius: 8px; font: 500 14px inherit; margin-bottom: 12px; }
+input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; letter-spacing: 0.5px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .2s; }
+.btn-gold { background: linear-gradient(135deg, var(--gold), #b8922a); color: #0A0A0A; }
+.btn-gold:hover { background: linear-gradient(135deg, var(--gold-l), var(--gold)); }
+.btn-danger { background: rgba(200,40,40,.2); color: #ff8a8a; border-color: rgba(200,40,40,.4); }
+.btn-danger:hover { background: rgba(200,40,40,.3); }
+.btn-ghost { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.2); }
+.device-list { display: flex; flex-direction: column; gap: 10px; }
+.device { background: rgba(255,255,255,.02); border: 1px solid rgba(212,175,55,.2); border-radius: 10px; padding: 14px; cursor: pointer; transition: all .2s; }
+.device:hover { border-color: var(--gold); background: rgba(212,175,55,.05); }
+.device.active { border-color: rgba(212,175,55,.6); }
+.dev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.dev-id { font-family: monospace; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+.dev-id.active { color: var(--gold); }
+.dev-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.badge { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.badge-active { background: var(--gold); color: #0A0A0A; }
+.badge-pending { background: rgba(255,255,255,.08); color: var(--muted); }
+.badge-device { background: rgba(212,175,55,.12); color: var(--gold-l); }
+.note { font-size: 12px; color: var(--gold-l); margin-top: 4px; font-style: italic; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: grid; place-items: center; padding: 20px; z-index: 100; }
+.modal[hidden] { display: none; }
+.modal-card { background: var(--surface); border: 1px solid rgba(212,175,55,.4); border-radius: 14px; padding: 28px; max-width: 500px; width: 100%; }
+.modal-card h3 { font-size: 18px; margin-bottom: 18px; }
+.modal-card h3 span { color: var(--gold); font-family: monospace; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.actions .btn { flex: 1; min-width: 140px; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid rgba(212,175,55,.5); color: var(--gold-l); padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 200; }
+#toast.show { opacity: 1; }
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+.refresh-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.count { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">PrivateTV<span style="color:rgba(212,175,55,.5)">-</span><b>ADMIN</b></div>
+    <button class="btn btn-ghost" id="btnLogout" hidden>Esci</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginSection" class="login-box">
+    <h2>🔒 Accesso Amministratore</h2>
+    <label>Password admin</label>
+    <input type="password" id="adminKey" placeholder="Inserisci ADMIN_KEY" autocomplete="current-password">
+    <button class="btn btn-gold" id="btnLogin" style="width:100%">Accedi</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminSection" class="admin-panel" hidden>
+    <div class="refresh-row">
+      <h2>Dispositivi Registrati</h2>
+      <div>
+        <span class="count" id="devCount"></span>
+        <button class="btn btn-ghost" id="btnRefresh" style="padding:8px 14px;font-size:12px">↻ Aggiorna</button>
+      </div>
+    </div>
+    <div class="device-list" id="deviceList"></div>
+  </div>
+</div>
+
+<!-- MODALE DEVICE -->
+<div class="modal" id="deviceModal" hidden>
+  <div class="modal-card">
+    <h3>Dispositivo: <span id="mDeviceId"></span></h3>
+    <label>Nome Cliente / Note</label>
+    <input type="text" id="mNote" placeholder="es. Mario Rossi - Licenza a vita">
+    <label>Host IPTV</label>
+    <input type="text" id="mHost" placeholder="http://line.eggdm.xyz:80">
+    <label>Username</label>
+    <input type="text" id="mUser" placeholder="username_xtream">
+    <label>Password</label>
+    <input type="text" id="mPass" placeholder="password_xtream">
+    <div class="actions">
+      <button class="btn btn-gold" id="mSave">Salva e Attiva Licenza</button>
+      <button class="btn btn-danger" id="mDelete">Elimina</button>
+      <button class="btn btn-ghost" id="mClose">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>
