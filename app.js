@@ -1,8 +1,9 @@
 /**
- * PrivateTV-IPTV — Frontend Logic (HTTP Compatible)
+ * PrivateTV-IPTV — Frontend Logic (HTTPS + Proxy Compatible)
  */
 
 const WORKER_URL = 'https://privatetv-api.thecryptoking25.workers.dev'; // URL del tuo Worker per le licenze
+const PROXY_URL = 'https://workers.dev'; // URL del tuo Worker Proxy
 const CACHE_TTL = 6 * 3600 * 1000; 
 
 const $ = s => document.querySelector(s);
@@ -17,7 +18,7 @@ function toast(m) {
   }
 }
 
-// FUNZIONE COPIA COMPATIBILE CON HTTP (Fallback per navigator.clipboard)
+// FUNZIONE COPIA COMPATIBILE CON HTTP/HTTPS
 function copyToClipboard(text) {
   const textArea = document.createElement("textarea");
   textArea.value = text;
@@ -126,7 +127,7 @@ const state = {
   serieStreams: {}
 };
 
-// CHIAMATA DIRETTA AL SERVER XTREAM (HTTP o HTTPS a seconda del provider)
+// CHIAMATA TRAMITE PROXY CLOUDFLARE (Evita errori CORS e Mixed Content)
 async function xtream(action, extra = {}) {
   if (!state.creds) throw new Error('Credenziali non disponibili');
   const params = new URLSearchParams({ 
@@ -136,9 +137,9 @@ async function xtream(action, extra = {}) {
     ...extra 
   });
   const host = state.creds.host.endsWith('/') ? state.creds.host.slice(0, -1) : state.creds.host;
-  const url = `${host}/player_api.php?${params.toString()}`;
+  const targetUrl = `${host}/player_api.php?${params.toString()}`;
   
-  const res = await fetch(url);
+  const res = await fetch(PROXY_URL + encodeURIComponent(targetUrl));
   if (!res.ok) throw new Error(`Xtream error: ${res.status}`);
   const text = await res.text();
   try { return JSON.parse(text); } catch { return []; }
