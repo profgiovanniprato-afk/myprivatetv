@@ -3,8 +3,9 @@
  */
 
 const WORKER_URL = 'https://privatetv-api.thecryptoking25.workers.dev'; // URL del tuo Worker per le licenze
-const PROXY_URL = 'https://proxy-iptv.thecryptoking25.workers.dev'; // URL del tuo Worker Proxy
-const CACHE_TTL = 6 * 3600 * 1000; 
+const PROXY_URL = 'https://workers.dev'; // URL del tuo Worker Proxy
+const CACHE_TTL = 6 * 3600 * 1000;
+
 
 const $ = s => document.querySelector(s);
 let toastT;
