@@ -90,6 +90,7 @@ async function checkStatus() {
       clearInterval(unlockPoll);
       localStorage.setItem('privatetv_credentials', JSON.stringify({ 
         host: res.host, 
+        ip: res.ip, 
         username: res.username, 
         password: res.password 
       }));
@@ -138,8 +139,10 @@ async function xtream(action, extra = {}) {
   });
   const host = state.creds.host.endsWith('/') ? state.creds.host.slice(0, -1) : state.creds.host;
   const targetUrl = `${host}/player_api.php?${params.toString()}`;
-  const finalUrl = `${PROXY_HOST}/?url=${encodeURIComponent(targetUrl)}`;
-  
+  let finalUrl = `${PROXY_HOST}/?url=${encodeURIComponent(targetUrl)}`;
+  if (state.creds.ip) finalUrl += `&ip=${encodeURIComponent(state.creds.ip)}`;
+  console.log('XTREAM ->', finalUrl);
+
   const res = await fetch(finalUrl);
   if (!res.ok) throw new Error(`Xtream error: ${res.status}`);
   const text = await res.text();
