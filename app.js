@@ -2,10 +2,9 @@
  * PrivateTV-IPTV — Frontend Logic (HTTPS + Proxy Compatible)
  */
 
-const WORKER_URL = 'https://privatetv-api.thecryptoking25.workers.dev'; // URL del tuo Worker per le licenze
-const PROXY_URL = 'https://workers.dev'; // URL del tuo Worker Proxy
-const CACHE_TTL = 6 * 3600 * 1000;
-
+const WORKER_URL = 'https://workers.dev';
+const PROXY_HOST = 'https://workers.dev';
+const CACHE_TTL = 6 * 3600 * 1000; 
 
 const $ = s => document.querySelector(s);
 let toastT;
@@ -128,7 +127,7 @@ const state = {
   serieStreams: {}
 };
 
-// CHIAMATA TRAMITE PROXY CLOUDFLARE (Evita errori CORS e Mixed Content)
+// CHIAMATA TRAMITE PROXY CLOUDFLARE
 async function xtream(action, extra = {}) {
   if (!state.creds) throw new Error('Credenziali non disponibili');
   const params = new URLSearchParams({ 
@@ -139,8 +138,9 @@ async function xtream(action, extra = {}) {
   });
   const host = state.creds.host.endsWith('/') ? state.creds.host.slice(0, -1) : state.creds.host;
   const targetUrl = `${host}/player_api.php?${params.toString()}`;
+  const finalUrl = `${PROXY_HOST}/?url=${encodeURIComponent(targetUrl)}`;
   
-  const res = await fetch(PROXY_URL + encodeURIComponent(targetUrl));
+  const res = await fetch(finalUrl);
   if (!res.ok) throw new Error(`Xtream error: ${res.status}`);
   const text = await res.text();
   try { return JSON.parse(text); } catch { return []; }
