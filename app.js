@@ -2,8 +2,8 @@
  * PrivateTV-IPTV — Frontend Logic (HTTPS + Proxy Compatible)
  */
 
-const WORKER_URL = 'https://workers.dev';
-const PROXY_HOST = 'https://workers.dev';
+const WORKER_URL = 'https://privatetv-api.thecryptoking25.workers.dev';
+const PROXY_HOST = 'https://proxy-iptv.thecryptoking25.workers.dev';
 const CACHE_TTL = 6 * 3600 * 1000; 
 
 const $ = s => document.querySelector(s);
